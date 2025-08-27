@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrandLens ERP</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div id="login-screen" class="screen active">
+            <div class="login-container">
+                <h2>Login BrandLens ERP</h2>
+                <input type="password" id="password-input" placeholder="Digite sua senha">
+                <button id="login-button">Entrar</button>
+                <p id="login-message"></p>
+            </div>
+        </div>
+
+        <div id="main-screen" class="screen">
+            <nav id="navbar">
+                <button class="nav-button active" data-target="dashboard">Dashboard</button>
+                <button class="nav-button" data-target="sales">Vendas</button>
+                <button class="nav-button" data-target="clients">Clientes</button>
+                <button class="nav-button" data-target="services">Serviços</button>
+                <button class="nav-button" data-target="settings">Configurações</button>
+                <button class="nav-button" data-target="logout">Logoff</button>
+            </nav>
+
+            <div id="content">
+                <div id="dashboard" class="tab-content active">
+                    <h3>Dashboard</h3>
+                    <div class="kpis">
+                        <div class="kpi-card">Receita Total: <span id="total-revenue">R$ 0,00</span></div>
+                        <div class="kpi-card">Total de Vendas: <span id="total-sales">0</span></div>
+                        <div class="kpi-card">Ticket Médio: <span id="average-ticket">R$ 0,00</span></div>
+                        <div class="kpi-card">Total de Clientes: <span id="total-clients">0</span></div>
+                    </div>
+                    <div class="charts">
+                        <div class="chart-container"><canvas id="daily-revenue-chart"></canvas></div>
+                        <div class="chart-container"><canvas id="service-proportion-chart"></canvas></div>
+                    </div>
+                    <div class="ranking">
+                        <h4>Top 3 Clientes</h4>
+                        <ul id="top-clients-list"></ul>
+                    </div>
+                    <div class="recent-sales">
+                        <h4>Vendas Recentes</h4>
+                        <table id="recent-sales-table">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Cliente</th>
+                                    <th>Serviço</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="sales" class="tab-content">
+                    <h3>Lançamento de Vendas</h3>
+                    <form id="sale-form">
+                        <label for="sale-date">Data da Venda:</label>
+                        <input type="date" id="sale-date" required>
+
+                        <label for="sale-client">Cliente:</label>
+                        <select id="sale-client" required></select>
+
+                        <label for="sale-service">Serviço:</label>
+                        <select id="sale-service" required>
+                            <option value="">Selecione um serviço</option>
+                        </select>
+
+                        <label for="sale-value">Valor:</label>
+                        <input type="number" id="sale-value" step="0.01" required>
+
+                        <label for="sale-observation">Observação:</label>
+                        <textarea id="sale-observation"></textarea>
+
+                        <button type="submit">Lançar Venda</button>
+                    </form>
+                </div>
+
+                <div id="clients" class="tab-content">
+                    <h3>Clientes</h3>
+                    <button id="add-client-button">Adicionar Cliente</button>
+                    <div id="client-list"></div>
+
+                    <div id="client-modal" class="modal">
+                        <div class="modal-content">
+                            <h4>Adicionar Novo Cliente</h4>
+                            <form id="client-form">
+                                <label for="client-name">Nome:</label>
+                                <input type="text" id="client-name" required>
+
+                                <label for="client-phone">Telefone:</label>
+                                <input type="tel" id="client-phone">
+
+                                <label for="client-email">Email:</label>
+                                <input type="email" id="client-email">
+
+                                <label for="client-observation">Observações:</label>
+                                <textarea id="client-observation"></textarea>
+
+                                <div class="modal-buttons">
+                                    <button type="button" id="cancel-client-button">Cancelar</button>
+                                    <button type="submit">Salvar Cliente</button>
+                                </div>
+                            </form>
+                            <p id="client-feedback"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="services" class="tab-content">
+                    <h3>Serviços</h3>
+                    <button id="add-service-button">Adicionar Serviço</button>
+                    <div id="service-list"></div>
+
+                    <div id="service-modal" class="modal">
+                        <div class="modal-content">
+                            <h4>Adicionar Novo Serviço</h4>
+                            <form id="service-form">
+                                <label for="service-name">Nome do Serviço:</label>
+                                <input type="text" id="service-name" required>
+
+                                <label for="service-description">Descrição:</label>
+                                <textarea id="service-description" placeholder="Descrição opcional do serviço"></textarea>
+
+                                <label for="service-price">Preço Padrão (R$):</label>
+                                <input type="number" id="service-price" step="0.01" min="0" placeholder="0.00">
+
+                                <div class="modal-buttons">
+                                    <button type="button" id="cancel-service-button">Cancelar</button>
+                                    <button type="submit">Salvar Serviço</button>
+                                </div>
+                            </form>
+                            <p id="service-feedback"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="settings" class="tab-content">
+                    <h3>Configurações</h3>
+                    <form id="settings-form">
+                        <label for="company-name">Nome da Empresa:</label>
+                        <input type="text" id="company-name">
+
+                        <label for="default-package-price">Preço Padrão Pacote:</label>
+                        <input type="number" id="default-package-price" step="0.01">
+
+                        <label for="default-image-price">Preço Unitário por Imagem:</label>
+                        <input type="number" id="default-image-price" step="0.01">
+
+                        <h4>Metas Mensais</h4>
+                        <label for="monthly-revenue-goal">Meta de Receita:</label>
+                        <input type="number" id="monthly-revenue-goal" step="0.01">
+
+                        <label for="monthly-sales-goal">Meta de Vendas:</label>
+                        <input type="number" id="monthly-sales-goal">
+
+                        <button type="submit">Salvar Configurações</button>
+                    </form>
+
+                    <div class="danger-zone">
+                        <h4>Zona de Perigo</h4>
+                        <button id="clear-data-button">Apagar Todos os Dados da Empresa</button>
+                    </div>
+                </div>
+
+                <div id="logout" class="tab-content">
+                    <h3>Logoff</h3>
+                    <button id="logout-button">Encerrar Sessão</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
